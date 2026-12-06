@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register as Cleaner — CleanMe.lk</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: { DEFAULT: '#2563EB', dark: '#1D4ED8', light: '#EFF6FF', soft: '#DBEAFE' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #FFFFFF; color: #0F172A; }
+  </style>
+</head>
+<body class="bg-white text-slate-900 min-h-screen flex flex-col">
+
+  <header class="sticky top-0 z-40 border-b border-blue-100 bg-white/95 backdrop-blur">
+    <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <a href="index.html" class="font-extrabold text-2xl tracking-tight text-slate-900">
+        Clean<span class="text-sky-500">Me</span><sup class="text-[9px] text-slate-400">.lk</sup>
+      </a>
+      <div class="flex items-center gap-2 text-xs font-bold">
+        <a href="index.html" class="px-3 py-2 rounded-xl text-slate-600 hover:bg-brand-light">Live Map</a>
+        <a href="mycloud-mail.html" class="px-3 py-2 rounded-xl text-slate-600 hover:bg-brand-light">MyCloud Mail</a>
+        <a href="index.html#login" class="px-3 py-2 rounded-xl bg-brand text-white hover:bg-brand-dark">Login</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="bg-brand-light border-b border-blue-200">
+    <div class="max-w-3xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-800">
+      <span class="font-semibold"><i class="fa-solid fa-user-plus text-brand mr-1"></i> Cleaner registration • Fee <strong>Rs. 250</strong> • Commission <strong>20%</strong></span>
+      <span id="dbSyncBadge" class="font-bold text-brand">Ready</span>
+    </div>
+  </div>
+
+  <div id="alertBanner" class="hidden max-w-3xl w-full mx-auto px-4 pt-4">
+    <div id="alertBannerBox" class="rounded-2xl border px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 bg-brand-light border-blue-200 text-slate-900">
+      <div class="flex items-center gap-2.5">
+        <i id="alertBannerIcon" class="fa-solid fa-circle-info text-brand"></i>
+        <span id="alertBannerText">Notification</span>
+      </div>
+      <button type="button" onclick="hideAlertBanner()" class="text-slate-500 hover:text-slate-800 p-1"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-8">
+    <div class="mb-6">
+      <a href="index.html" class="text-xs font-bold text-brand hover:underline inline-flex items-center gap-1 mb-2">
+        <i class="fa-solid fa-arrow-left"></i> Back to Live Map
+      </a>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Register as a Cleaner</h1>
+      <p class="text-sm text-slate-600 mt-1">
+        Pay the <strong>Rs. 250</strong> registration fee and submit your details. Your record is saved to the platform database and Admin panel. You appear on the <strong>Live Map only after admin police-clearance approval</strong>.
+      </p>
+    </div>
+
+    <form id="cleanerRegistrationForm" onsubmit="handleCleanerRegistration(event)" class="bg-white border border-blue-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+        <h2 class="font-bold text-lg text-slate-900 border-b border-blue-100 pb-3">1. Cleaner & Service Details</h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="regName" class="block text-xs font-bold text-slate-700 mb-1">Full Name *</label>
+            <input type="text" id="regName" required placeholder="e.g. Nimal Perera" class="w-full rounded-xl border border-blue-200 px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label for="regPhone" class="block text-xs font-bold text-slate-700 mb-1">Phone / WhatsApp *</label>
+            <input type="tel" id="regPhone" required placeholder="e.g. +94 77 123 4567" class="w-full rounded-xl border border-blue-200 px-3.5 py-2.5 text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="regNic" class="block text-xs font-bold text-slate-700 mb-1">NIC Number *</label>
+            <input type="text" id="regNic" required placeholder="e.g. 199512345678 or 924567890V" class="w-full rounded-xl border border-blue-200 px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label for="regService" class="block text-xs font-bold text-slate-700 mb-1">Service Category *</label>
+            <select id="regService" required class="w-full rounded-xl border border-blue-200 bg-white px-3.5 py-2.5 text-sm">
+              <option value="Home Cleaning">Home Cleaning</option>
+              <option value="Sofa & Carpet">Sofa & Carpet Cleaning</option>
+              <option value="Office Cleaning">Office Cleaning</option>
+              <option value="Deep Cleaning">Deep Cleaning</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="regRate" class="block text-xs font-bold text-slate-700 mb-1">Hourly Rate (LKR) *</label>
+            <input type="number" id="regRate" required min="500" max="50000" step="50" value="1500" class="w-full rounded-xl border border-blue-200 px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label for="regArea" class="block text-xs font-bold text-slate-700 mb-1">Sri Lanka City / Area *</label>
+            <select id="regArea" required class="w-full rounded-xl border border-blue-200 bg-white px-3.5 py-2.5 text-sm"></select>
+          </div>
+        </div>
+
+        <!-- 2. ACCOUNT DETAILS FOR CLEANER -->
+        <div class="pt-2 border-t border-blue-100 space-y-3">
+          <h3 class="font-bold text-sm text-slate-900">2. Cleaner Account Details (For Payouts)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="regBankName" class="block text-xs font-bold text-slate-700 mb-1">Bank Name *</label>
+              <input type="text" id="regBankName" required placeholder="e.g. Commercial Bank" class="w-full rounded-xl border border-blue-200 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="regAccountNo" class="block text-xs font-bold text-slate-700 mb-1">Account Number *</label>
+              <input type="text" id="regAccountNo" required placeholder="e.g. 8012345678" class="w-full rounded-xl border border-blue-200 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="regAccountHolder" class="block text-xs font-bold text-slate-700 mb-1">Account Holder *</label>
+              <input type="text" id="regAccountHolder" required placeholder="e.g. Nimal Perera" class="w-full rounded-xl border border-blue-200 px-3 py-2 text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2B. CLEANER LOGIN ACCOUNT + PROFILE + POLICE CLEARANCE -->
+        <div class="pt-2 border-t border-blue-100 space-y-3">
+          <h3 class="font-bold text-sm text-slate-900">Your Login Account &amp; Profile</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="regUsername" class="block text-xs font-bold text-slate-700 mb-1">Username *</label>
+              <input type="text" id="regUsername" required minlength="4" maxlength="20" autocomplete="off" placeholder="e.g. nimal_clean" class="w-full rounded-xl border border-blue-200 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="regPassword" class="block text-xs font-bold text-slate-700 mb-1">Password *</label>
+              <input type="password" id="regPassword" required minlength="8" autocomplete="new-password" placeholder="8+ characters" class="w-full rounded-xl border border-blue-200 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="regPassword2" class="block text-xs font-bold text-slate-700 mb-1">Confirm Password *</label>
+              <input type="password" id="regPassword2" required minlength="8" autocomplete="new-password" placeholder="repeat password" class="w-full rounded-xl border border-blue-200 px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="regPhoto" class="block text-xs font-bold text-slate-700 mb-1">Profile Photo (face clearly visible)</label>
+              <input type="file" id="regPhoto" accept="image/*" class="w-full text-xs rounded-xl border border-blue-200 px-2 py-1.5 bg-white" />
+            </div>
+            <div>
+              <label for="regBio" class="block text-xs font-bold text-slate-700 mb-1">Short Bio (optional)</label>
+              <input type="text" id="regBio" maxlength="160" placeholder="e.g. 5 years experience in deep cleaning" class="w-full rounded-xl border border-blue-200 px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900 text-white space-y-2.5">
+            <div class="flex items-center gap-2 text-xs font-bold tracking-wide"><i class="fa-solid fa-shield-halved text-amber-300"></i> POLICE CLEARANCE (CRIMINAL RECORD CHECK)</div>
+            <p class="text-[11px] text-slate-300">Customers trust cleaners with a verified clean police record. Enter your Police Clearance Report details; the admin will review it and mark you <strong>Cleared</strong>.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <input type="text" id="regPoliceNo" maxlength="40" placeholder="Report / certificate no." class="rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-xs text-white placeholder-slate-400" />
+              <input type="text" id="regPoliceStation" maxlength="60" placeholder="Issuing police station" class="rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-xs text-white placeholder-slate-400" />
+              <input type="date" id="regPoliceDate" class="rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-xs text-white" />
+            </div>
+            <label class="flex items-start gap-2 text-[11px] text-slate-200 cursor-pointer">
+              <input type="checkbox" id="regPoliceConsent" required checked class="mt-0.5 accent-[#2563EB]" />
+              <span>I consent to a background / police record check, and understand my clearance status will be shown on my public profile.</span>
+            </label>
+          </div>
+        </div>
+
+        
+<!-- 3. INITIAL STATUS & RS. 250 REGISTRATION FEE -->
+        <div class="pt-2 border-t border-blue-100 space-y-3">
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed">
+            <strong class="block mb-1"><i class="fa-solid fa-shield-halved text-amber-600 mr-1"></i> Admin approval required</strong>
+            After registration your profile appears in <strong>Admin</strong> and the <strong>Database</strong> panels. You will only show on the Live Map after an admin approves your <strong>police clearance</strong>. Until then your status stays hidden from the map.
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-brand-light border border-brand space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-900">Cleaner Registration Fee</span>
+              <span class="text-base font-extrabold text-brand">Rs. 250.00 LKR</span>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-800 font-medium cursor-pointer">
+              <input type="checkbox" id="regFeePaidConfirm" required checked class="accent-[#2563EB]" />
+              <span>I confirm payment of the <strong>Rs. 250.00</strong> registration fee & accept the <strong>20%</strong> commission on completed jobs.</span>
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-brand hover:bg-brand-dark text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-user-check"></i>
+          <span>Pay Rs. 250 & Register Cleaner</span>
+        </button>
+      </form>
+
+    <div id="successBox" class="hidden mt-6 p-5 rounded-2xl border border-emerald-200 bg-emerald-50 space-y-3">
+      <div class="flex items-center gap-2 text-emerald-800 font-bold text-base">
+        <i class="fa-solid fa-circle-check text-xl"></i> Registration submitted
+      </div>
+      <p class="text-sm text-emerald-900" id="successText"></p>
+      <ul class="text-xs text-emerald-900 space-y-1 list-disc pl-5">
+        <li>Your cleaner profile is now in <strong>Admin</strong> and <strong>Database</strong> panels.</li>
+        <li>Police clearance status starts as <strong>Pending</strong>.</li>
+        <li>You will show on the Live Map only after an admin clicks <strong>Approve police</strong>.</li>
+        <li>Use your username / password on the main site Login → Cleaner Login.</li>
+      </ul>
+      <div class="flex flex-wrap gap-2 pt-1">
+        <a href="index.html" class="px-4 py-2.5 rounded-xl bg-brand text-white text-xs font-bold">Go to Live Map</a>
+        <button type="button" onclick="location.reload()" class="px-4 py-2.5 rounded-xl border border-emerald-300 text-emerald-900 text-xs font-bold">Register another</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="max-w-3xl w-full mx-auto px-4 pb-4">
+    <div class="rounded-2xl border border-blue-100 bg-slate-50 px-4 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="text-sm text-slate-700">
+        <div class="font-bold text-slate-900">Need a personal mailbox?</div>
+        <div class="text-xs text-slate-500 mt-0.5">Create a free <strong>@mycloud.lk</strong> address — emails for your account open in MyCloud Mail (iCloud-style).</div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="create-account.html" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold inline-flex items-center gap-1.5">
+          <i class="fa-solid fa-user-plus"></i> Create my account
+        </a>
+        <a href="mycloud-mail.html" class="px-4 py-2.5 rounded-xl border border-blue-200 bg-white text-brand text-xs font-bold inline-flex items-center gap-1.5">
+          <i class="fa-solid fa-cloud"></i> MyCloud Mail
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <footer class="border-t border-blue-100 py-6 text-center text-xs text-slate-500">
+    CleanMe.lk • Cleaner Reg Fee Rs. 250 • 20% commission • Map visibility requires admin approval
+  </footer>
+
+  <script>
+    const SUPABASE_URL = 'https://ijpbugqhkbxgsirptdbh.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_IdRv3VZ_n0ACSQGgGi2RhQ_nyIHSv6E';
+    const REGISTRATION_FEE_LKR = 250;
+    const SRI_LANKA_LOCATIONS = {
+      'Colombo': { lat: 6.9271, lng: 79.8612 },
+      'Nugegoda': { lat: 6.8649, lng: 79.8997 },
+      'Dehiwala - Mount Lavinia': { lat: 6.8404, lng: 79.8636 },
+      'Battaramulla': { lat: 6.8986, lng: 79.9182 },
+      'Negombo': { lat: 7.2008, lng: 79.8737 },
+      'Gampaha': { lat: 7.0873, lng: 80.0142 },
+      'Kandy': { lat: 7.2906, lng: 80.6337 },
+      'Galle': { lat: 6.0535, lng: 80.2210 },
+      'Matara': { lat: 5.9549, lng: 80.5550 },
+      'Jaffna': { lat: 9.6615, lng: 80.0255 },
+      'Anuradhapura': { lat: 8.3114, lng: 80.4037 },
+      'Polonnaruwa': { lat: 7.9403, lng: 81.0188 },
+      'Kurunegala': { lat: 7.4863, lng: 80.3647 },
+      'Ratnapura': { lat: 6.7056, lng: 80.3847 },
+      'Nuwara Eliya': { lat: 6.9497, lng: 80.7891 },
+      'Badulla': { lat: 6.9934, lng: 81.0550 },
+      'Trincomalee': { lat: 8.5874, lng: 81.2152 },
+      'Batticaloa': { lat: 7.7310, lng: 81.6747 }
+    };
+
+    let supabaseClient = null;
+    try {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (e) { supabaseClient = null; }
+
+    function safeText(v) { return String(v ?? '').replace(/[<>"'`&\\\\]/g, '').trim(); }
+    function generateUniqueId(prefix, existingIds) {
+      let id;
+      do { id = prefix + Math.floor(1000 + Math.random() * 9000); } while (existingIds.includes(id));
+      return id;
+    }
+    function setSyncStatus(label) {
+      const el = document.getElementById('dbSyncBadge');
+      if (el) el.textContent = label;
+    }
+    function showAlert(message, type) {
+      const banner = document.getElementById('alertBanner');
+      const box = document.getElementById('alertBannerBox');
+      const icon = document.getElementById('alertBannerIcon');
+      const text = document.getElementById('alertBannerText');
+      if (!banner || !box || !icon || !text) return;
+      text.textContent = message;
+      banner.classList.remove('hidden');
+      if (type === 'success') {
+        box.className = 'rounded-2xl border px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 bg-brand text-white border-brand';
+        icon.className = 'fa-solid fa-circle-check text-white';
+      } else if (type === 'warning') {
+        box.className = 'rounded-2xl border px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 bg-brand-light border-brand text-slate-900';
+        icon.className = 'fa-solid fa-circle-exclamation text-brand';
+      } else {
+        box.className = 'rounded-2xl border px-4 py-3 text-sm font-medium flex items-center justify-between gap-3 bg-brand-light border-blue-200 text-slate-900';
+        icon.className = 'fa-solid fa-circle-info text-brand';
+      }
+    }
+    function hideAlertBanner() {
+      const banner = document.getElementById('alertBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function toHex(buf) {
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function randomSaltHex() {
+      const a = new Uint8Array(16);
+      crypto.getRandomValues(a);
+      return toHex(a);
+    }
+    async function pbkdf2Hex(password, saltHex) {
+      if (!window.crypto || !crypto.subtle) throw new Error('Secure login needs HTTPS (or localhost).');
+      const enc = new TextEncoder();
+      const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+      const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(saltHex), iterations: 150000, hash: 'SHA-256' }, key, 256);
+      return toHex(bits);
+    }
+    const validUsername = (u) => /^[A-Za-z0-9_]{4,20}$/.test(u);
+    async function accRpc(name, args) {
+      if (!supabaseClient) throw new Error('Supabase is not connected');
+      const { data, error } = await supabaseClient.rpc(name, args);
+      if (error) throw error;
+      return data;
+    }
+    async function fileToAvatar(file) {
+      if (!file) return '';
+      if (!/^image\\/(jpeg|jpg|png|webp)$/i.test(file.type)) throw new Error('Photo must be JPG, PNG or WebP');
+      if (file.size > 2.5 * 1024 * 1024) throw new Error('Photo must be under 2.5 MB');
+      const bmp = await createImageBitmap(file);
+      const size = 256;
+      const canvas = document.createElement('canvas');
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const scale = Math.max(size / bmp.width, size / bmp.height);
+      const w = bmp.width * scale, h = bmp.height * scale;
+      ctx.drawImage(bmp, (size - w) / 2, (size - h) / 2, w, h);
+      return canvas.toDataURL('image/jpeg', 0.82);
+    }
+    async function supabaseSave(table, row, label) {
+      if (!supabaseClient) {
+        setSyncStatus('Offline - NOT saved');
+        showAlert('Supabase is not connected, so this change was NOT saved.', 'warning');
+        return false;
+      }
+      try {
+        const { error } = await supabaseClient.from(table).upsert(row);
+        if (error) throw error;
+        setSyncStatus('Supabase Live');
+        return true;
+      } catch (e) {
+        console.error(e);
+        setSyncStatus('Supabase Error');
+        showAlert('Could not save ' + label + ': ' + (e.message || e), 'warning');
+        return false;
+      }
+    }
+
+    async function prepareCleanerAccount() {
+      const username = document.getElementById('regUsername').value.trim();
+      const pw = document.getElementById('regPassword').value;
+      const pw2 = document.getElementById('regPassword2').value;
+      if (!validUsername(username)) { showAlert('Username must be 4-20 letters, numbers or underscore.', 'warning'); return null; }
+      if (pw.length < 8) { showAlert('Password must be at least 8 characters.', 'warning'); return null; }
+      if (pw !== pw2) { showAlert('Passwords do not match.', 'warning'); return null; }
+      try {
+        const free = await accRpc('cleaner_username_free', { p_username: username });
+        if (!free) { showAlert('That username is already taken. Choose another.', 'warning'); return null; }
+        const salt = randomSaltHex();
+        const hash = await pbkdf2Hex(pw, salt);
+        const file = document.getElementById('regPhoto').files[0];
+        const avatar = file ? await fileToAvatar(file) : '';
+        return {
+          username, salt, hash, avatar,
+          bio: safeText(document.getElementById('regBio').value),
+          certNo: safeText(document.getElementById('regPoliceNo').value),
+          station: safeText(document.getElementById('regPoliceStation').value),
+          issueDate: document.getElementById('regPoliceDate').value || null
+        };
+      } catch (e) {
+        console.error(e);
+        showAlert('Account setup failed: ' + (e.message || e) + ' (Run supabase_profiles.sql in Supabase.)', 'warning');
+        return null;
+      }
+    }
+
+    async function handleCleanerRegistration(event) {
+      event.preventDefault();
+      const name = safeText(document.getElementById('regName').value);
+      const phone = document.getElementById('regPhone').value.replace(/[^0-9+\\s-]/g, '').trim();
+      const nic = safeText(document.getElementById('regNic').value);
+      const service = document.getElementById('regService').value;
+      const hourlyRate = parseInt(document.getElementById('regRate').value, 10) || 1500;
+      const area = document.getElementById('regArea').value;
+      const bankName = safeText(document.getElementById('regBankName').value);
+      const accountNo = safeText(document.getElementById('regAccountNo').value);
+      const accountHolder = safeText(document.getElementById('regAccountHolder').value);
+      const feeChecked = document.getElementById('regFeePaidConfirm').checked;
+
+      if (!name || !phone || !nic || !bankName || !accountNo || !accountHolder || !feeChecked) {
+        showAlert('Please complete all details, account info, and confirm the Rs. 250 registration fee.', 'warning');
+        return;
+      }
+
+      const consent = document.getElementById('regPoliceConsent');
+      if (consent && !consent.checked) {
+        showAlert('Please confirm the police clearance consent checkbox.', 'warning');
+        return;
+      }
+
+      const acct = await prepareCleanerAccount();
+      if (!acct) return;
+
+      // Existing IDs (best-effort so IDs stay unique)
+      let existingIds = [];
+      try {
+        if (supabaseClient) {
+          const { data } = await supabaseClient.from('cleaners').select('id');
+          existingIds = (data || []).map(r => r.id);
+        }
+      } catch (_) {}
+
+      const loc = SRI_LANKA_LOCATIONS[area] || SRI_LANKA_LOCATIONS['Colombo'];
+      const startLat = Number((loc.lat + (Math.random() - 0.5) * 0.025).toFixed(5));
+      const startLng = Number((loc.lng + (Math.random() - 0.5) * 0.025).toFixed(5));
+      const newId = generateUniqueId('cln-', existingIds);
+
+      // Busy by default until admin approves police clearance — then cleaner can set Free
+      const cleanerRow = {
+        id: newId,
+        name,
+        phone,
+        nic,
+        service,
+        hourly_rate: hourlyRate,
+        area,
+        status: 'Busy',
+        lat: startLat,
+        lng: startLng,
+        bank_name: bankName,
+        account_no: accountNo,
+        account_holder: accountHolder,
+        reg_fee_paid: REGISTRATION_FEE_LKR
+      };
+
+      setSyncStatus('Saving…');
+      const ok = await supabaseSave('cleaners', cleanerRow, 'cleaner');
+      if (!ok) return;
+
+      try {
+        await accRpc('cleaner_register', {
+          p_cleaner_id: newId,
+          p_username: acct.username,
+          p_salt: acct.salt,
+          p_hash: acct.hash,
+          p_avatar: acct.avatar,
+          p_bio: acct.bio,
+          p_cert_no: acct.certNo,
+          p_station: acct.station,
+          p_issue_date: acct.issueDate
+        });
+      } catch (e) {
+        console.error(e);
+        showAlert('Cleaner saved, but login/profile setup failed: ' + (e.message || e) + '. You can claim login later from the main site.', 'warning');
+      }
+
+      document.getElementById('cleanerRegistrationForm').classList.add('hidden');
+      const box = document.getElementById('successBox');
+      box.classList.remove('hidden');
+      document.getElementById('successText').textContent =
+        name + ' registered as ' + newId + ' in area ' + area + '. Status is Busy / Pending until admin approves police clearance.';
+      showAlert('Registered successfully. Waiting for admin police approval before map visibility.', 'success');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Populate area select if empty options only placeholder
+    document.addEventListener('DOMContentLoaded', () => {
+      const areaSel = document.getElementById('regArea');
+      if (areaSel && areaSel.options.length < 3) {
+        areaSel.innerHTML = Object.keys(SRI_LANKA_LOCATIONS).map(c =>
+          `<option value="${c}">${c}</option>`
+        ).join('');
+      }
+      if (supabaseClient) setSyncStatus('Supabase Ready');
+      else setSyncStatus('Offline');
+    });
+  </script>
+</body>
+</html>
